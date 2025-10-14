@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Converter</title>
+    <style>
+        body {
+            background: #000;
+            color: #fff;
+            font-family: Arial;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .converter-container {
+            background: #111;
+            padding: 20px;
+            border-radius: 12px;
+            width: 340px;
+            outline: none;
+        }
+
+        .upper-half {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .display,
+        .output,
+        .dropdown {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .display,
+        .output {
+            height: 50px;
+            background: #000;
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 8px;
+            font-size: 1.5rem;
+            text-align: right;
+            padding: 0 10px;
+        }
+
+        .dropdown {
+            height: 40px;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #222;
+            color: #fff;
+            padding: 0 5px;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .keypad button {
+            height: 60px;
+            font-size: 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #555;
+            color: #fff;
+        }
+
+        .equal {
+            background: #28a745 !important;
+            color: #fff;
+        }
+
+        .ac {
+            background: #007bff;
+            color: #fff;
+        }
+
+        .c {
+            background: #ff6600;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script> <!--REACT Link-->
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <!--REACT DOM Link-->
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script> <!--JSX Rendering-->
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        function DataConverter() {
+            const [input, setInput] = useState(""); //Get Input
+            const [output, setOutput] = useState(""); //Convert & show the output
+            const [fromUnit, setFromUnit] = useState("KB");
+            const [toUnit, setToUnit] = useState("KB");
+
+            const handleAppend = (val) => setInput(prev => prev + val);
+            const handleClear = () => setInput("");
+            const handleAC = () => { setInput(""); setOutput(""); };
+
+            const handleConvert = () => {
+                let num = parseFloat(input);
+                if (isNaN(num)) { setOutput("Error"); return; }
+
+                let bytes = 0;
+                switch (fromUnit) {
+                    case "KB": bytes = num * 1024; break;
+                    case "MB": bytes = num * 1024 * 1024; break;
+                    case "GB": bytes = num * 1024 * 1024 * 1024; break;
+                }
+
+                let result = 0;
+                switch (toUnit) {
+                    case "KB": result = bytes / 1024; break;
+                    case "MB": result = bytes / (1024 * 1024); break;
+                    case "GB": result = bytes / (1024 * 1024 * 1024); break;
+                }
+                setOutput(result);
+            };
+
+            const handleKeyPress = (e) => {
+                const key = e.key;
+                if (!isNaN(key) || key === ".") handleAppend(key);
+                else if (key === "Enter") handleConvert();
+                else if (key === "Backspace") setInput(prev => prev.slice(0, -1));
+            };
+
+            return (
+                <div className="converter-container" tabIndex={0} onKeyDown={handleKeyPress}>
+                    <div className="upper-half">
+                        <select className="dropdown" value={fromUnit} onChange={e => setFromUnit(e.target.value)}>
+                            <option value="KB">KB</option>
+                            <option value="MB">MB</option>
+                            <option value="GB">GB</option>
+                        </select>
+                        <input className="display" value={input} readOnly placeholder="Enter value" />
+                        <select className="dropdown" value={toUnit} onChange={e => setToUnit(e.target.value)}>
+                            <option value="KB">KB</option>
+                            <option value="MB">MB</option>
+                            <option value="GB">GB</option>
+                        </select>
+                        <input className="output" value={output} readOnly placeholder="Output" />
+                    </div>
+
+                    <div className="keypad">
+                        <button onClick={() => handleAppend("7")}>7</button>
+                        <button onClick={() => handleAppend("8")}>8</button>
+                        <button onClick={() => handleAppend("9")}>9</button>
+                        <button className="ac" onClick={handleAC}>AC</button>
+
+                        <button onClick={() => handleAppend("4")}>4</button>
+                        <button onClick={() => handleAppend("5")}>5</button>
+                        <button onClick={() => handleAppend("6")}>6</button>
+                        <button className="c" onClick={handleClear}>C</button>
+
+                        <button onClick={() => handleAppend("1")}>1</button>
+                        <button onClick={() => handleAppend("2")}>2</button>
+                        <button onClick={() => handleAppend("3")}>3</button>
+                        <button className="equal" onClick={handleConvert}>=</button>
+                    </div>
+                </div>
+            );
+        }
+        //JSX Rendering
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(<DataConverter />);
+    </script>
+</body>
+
+</html>

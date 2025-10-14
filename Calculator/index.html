@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Main Calculator</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!--CSS Bootstrap CDN-->
+  <style>
+    body {
+      background-color: #000;
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Arial', sans-serif;
+    }
+
+    .calculator-container {
+      background-color: #111;
+      border-radius: 15px;
+      padding: 25px;
+      width: 360px;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+    }
+
+    #display {
+      background-color: #000;
+      color: #fff;
+      font-size: 2rem;
+      border: 1px solid #444;
+      border-radius: 8px;
+      text-align: right;
+      padding: 10px;
+      width: 100%;
+      margin-bottom: 15px;
+    }
+
+    .converter-btn {
+      display: none;
+      width: 100%;
+    }
+
+    .btn-custom {
+      height: 60px;
+      font-size: 20px;
+      border-radius: 8px;
+    }
+
+    .btn-ac {
+      background-color: #dc3545;
+      color: #fff;
+    }
+
+    .btn-dc {
+      background-color: #0d6efd;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .btn-operator {
+      background-color: #6c757d;
+      color: #fff;
+    }
+
+    .btn-equal {
+      background-color: #198754;
+      color: #fff;
+    }
+
+    .btn-number {
+      background-color: #495057;
+      color: #fff;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="calculator-container text-center">
+    <button class="btn btn-dc w-100" onclick="toggleConverters()">Data-Currency Conversion</button> <!--For navigation
+    from main page to Data & Currency Conversions Page-->
+    <input type="text" id="display" readonly class="form-control mb-2">
+    <button class="btn btn-outline-light converter-btn mb-2" id="data-converter"
+      onclick="window.location.href='data.html'">Data Converter [KB<->MB<->GB]</button> <!--This will open data conversion
+    page into same window-->
+    <button class="btn btn-outline-light converter-btn mb-3" id="currency-converter"
+      onclick="window.location.href='currency.html'">Currency Converter</button> <!--This will open currency conversion
+    page into same window-->
+    <div class="row g-2">
+      <div class="col-3"><button class="btn btn-ac btn-custom w-100" onclick="clearAll()">AC</button></div>
+      <!--All Clear-->
+      <div class="col-3"><button class="btn btn-operator btn-custom w-100" onclick="insertBrackets()">()</button></div>
+      <div class="col-3"><button class="btn btn-operator btn-custom w-100" onclick="appendValue('%')">%</button></div>
+      <div class="col-3"><button class="btn btn-operator btn-custom w-100" onclick="appendValue('/')">/</button></div>
+      <div class="col-3"><button class="btn btn-number btn-custom w-100" onclick="appendValue('7')">7</button></div>
+      <div class="col-3"><button class="btn btn-number btn-custom w-100" onclick="appendValue('8')">8</button></div>
+      <div class="col-3"><button class="btn btn-number btn-custom w-100" onclick="appendValue('9')">9</button></div>
+      <div class="col-3"><button class="btn btn-operator btn-custom w-100" onclick="appendValue('*')">*</button></div>
+      <div class="col-3"><button class="btn btn-number btn-custom w-100" onclick="appendValue('4')">4</button></div>
+      <div class="col-3"><button class="btn btn-number btn-custom w-100" onclick="appendValue('5')">5</button></div>
+      <div class="col-3"><button class="btn btn-number btn-custom w-100" onclick="appendValue('6')">6</button></div>
+      <div class="col-3"><button class="btn btn-operator btn-custom w-100" onclick="appendValue('-')">-</button></div>
+      <div class="col-3"><button class="btn btn-number btn-custom w-100" onclick="appendValue('1')">1</button></div>
+      <div class="col-3"><button class="btn btn-number btn-custom w-100" onclick="appendValue('2')">2</button></div>
+      <div class="col-3"><button class="btn btn-number btn-custom w-100" onclick="appendValue('3')">3</button></div>
+      <div class="col-3"><button class="btn btn-operator btn-custom w-100" onclick="appendValue('+')">+</button></div>
+      <div class="col-6"><button class="btn btn-number btn-custom w-100" onclick="appendValue('0')">0</button></div>
+      <div class="col-3"><button class="btn btn-number btn-custom w-100" onclick="appendValue('.')">.</button></div>
+      <div class="col-3"><button class="btn btn-equal btn-custom w-100" onclick="calculate()">=</button></div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!--JS Bootstrap CDN-->
+  <script>
+    const display = document.getElementById('display');
+    const appendValue = (val) => { display.value += val; };
+    const clearAll = () => { display.value = ''; };
+    const backspace = () => { display.value = display.value.slice(0, -1); };
+    const calculate = () => {
+      try { display.value = eval(display.value.replace('%', '/100')); }
+      catch { display.value = 'Error'; }
+    };
+    const insertBrackets = () => {
+      display.value += '()';
+      display.setSelectionRange(display.value.length - 1, display.value.length - 1);
+    };
+    const toggleConverters = () => {
+      const dataBtn = document.getElementById('data-converter');
+      const currencyBtn = document.getElementById('currency-converter');
+      const isVisible = dataBtn.style.display === 'block';
+      dataBtn.style.display = isVisible ? 'none' : 'block';
+      currencyBtn.style.display = isVisible ? 'none' : 'block';
+    };
+    document.addEventListener('keydown', (e) => {
+      const key = e.key;
+      if (!isNaN(key) || key === '.') appendValue(key);
+      else if (['+', '-', '*', '/', '%'].includes(key)) appendValue(key);
+      else if (key === 'Enter') calculate();
+      else if (key === 'Backspace') backspace();
+    });
+  </script>
+</body>
+
+</html>
